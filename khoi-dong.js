@@ -139,10 +139,14 @@ if (window.visualViewport && /iPhone|iPad|Macintosh/.test(navigator.userAgent) &
   });
   // iPhone giữ dữ liệu của biểu tượng trên màn hình chính tách riêng với Safari, nên thêm biểu tượng trước rồi mới tải
   const iphone = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // Zalo, Facebook mở trang trong cửa sổ riêng: không thêm được biểu tượng và hay bị máy ngắt bộ nhớ
+  const inApp = iphone && !/Safari\//.test(navigator.userAgent);
   if (iphone && !navigator.standalone) await new Promise((go) => {
     const x = document.createElement('div');
     x.className = 'cai';
-    x.innerHTML = '<img src="/icons/192.png" alt="" width="96" height="96"><h1>Cài Trợ lý pháp luật</h1><ol><li>Bấm nút ba chấm ở góc dưới, chọn “Chia sẻ”. Máy đời cũ có sẵn nút Chia sẻ hình vuông và mũi tên lên.</li><li>Kéo xuống, chọn “Thêm vào Màn hình chính”, rồi bấm “Thêm”.</li><li>Mở ứng dụng bằng biểu tượng mới khi đang có Wi-Fi, chờ chép xong một lần.</li></ol><p>Sau đó ứng dụng chạy không cần mạng.</p><button>Dùng ngay trong Safari</button>';
+    x.innerHTML = inApp ? '<img src="/icons/192.png" alt="" width="96" height="96"><h1>Hãy mở bằng Safari</h1><p>Trang đang mở bên trong một ứng dụng khác, như Zalo hoặc Facebook. Ở đây không cài được lên màn hình chính.</p><ol><li>Bấm nút ba chấm ở góc trên, chọn “Mở bằng Safari” hoặc “Mở bằng trình duyệt”.</li><li>Nếu không thấy, mở Safari và gõ địa chỉ <b></b></li></ol><button>Vẫn dùng tạm ở đây</button>'
+      : '<img src="/icons/192.png" alt="" width="96" height="96"><h1>Cài Trợ lý pháp luật</h1><ol><li>Bấm nút ba chấm ở góc dưới, chọn “Chia sẻ”. Máy đời cũ có sẵn nút Chia sẻ hình vuông và mũi tên lên.</li><li>Kéo xuống, chọn “Thêm vào Màn hình chính”, rồi bấm “Thêm”.</li><li>Mở ứng dụng bằng biểu tượng mới khi đang có Wi-Fi, chờ chép xong một lần.</li></ol><p>Sau đó ứng dụng chạy không cần mạng.</p><button>Dùng ngay trong Safari</button>';
+    if (inApp) x.querySelector('b').textContent = location.host;
     x.querySelector('button').onclick = () => { x.remove(); go(); };
     root.append(x);
   });
