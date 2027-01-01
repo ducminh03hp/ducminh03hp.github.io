@@ -65,7 +65,21 @@ if (window.visualViewport && /iPhone|iPad|Macintosh/.test(navigator.userAgent) &
   }
 
   // ---------- iPhone và trình duyệt: giữ tệp trong bộ nhớ của trang ----------
-  if (!('serviceWorker' in navigator) || !window.caches) return start();
+  // iPhone giữ dữ liệu của biểu tượng trên màn hình chính tách riêng với Safari, nên thêm biểu tượng trước rồi mới tải
+  const iphone = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // Zalo, Facebook mở trang trong cửa sổ riêng: không thêm được biểu tượng và hay bị máy ngắt bộ nhớ
+  const inApp = iphone && !/Safari\//.test(navigator.userAgent);
+  const guide = async () => iphone && !navigator.standalone && new Promise((go) => {
+    const x = document.createElement('div');
+    x.className = 'cai';
+    x.innerHTML = inApp ? '<img src="/icons/192.png" alt="" width="96" height="96"><h1>Hãy mở bằng Safari</h1><p>Trang đang mở bên trong một ứng dụng khác, như Zalo hoặc Facebook. Ở đây không cài được lên màn hình chính.</p><ol><li>Bấm nút ba chấm ở góc trên, chọn “Mở bằng Safari” hoặc “Mở bằng trình duyệt”.</li><li>Nếu không thấy, mở Safari và gõ địa chỉ <b></b></li></ol><button>Vẫn dùng tạm ở đây</button>'
+      : '<img src="/icons/192.png" alt="" width="96" height="96"><h1>Cài Trợ lý pháp luật</h1><ol><li>Bấm nút ba chấm ở góc dưới, chọn “Chia sẻ”. Máy đời cũ có sẵn nút Chia sẻ hình vuông và mũi tên lên.</li><li>Kéo xuống, chọn “Thêm vào Màn hình chính”, rồi bấm “Thêm”.</li><li>Mở ứng dụng bằng biểu tượng mới khi đang có Wi-Fi, chờ chép xong một lần.</li></ol><p>Sau đó ứng dụng chạy không cần mạng.</p><button>Dùng ngay trong Safari</button>';
+    if (inApp) x.querySelector('b').textContent = location.host;
+    x.querySelector('button').onclick = () => { x.remove(); go(); };
+    root.append(x);
+  });
+  // Cửa sổ trong Zalo, Facebook trên iPhone không giữ được ứng dụng, mỗi lần mở phải tải lại từ đầu: nhắc trước rồi mới chạy
+  if (!('serviceWorker' in navigator) || !window.caches) { await guide(); return start(); }
   const DONE = '/__xong', hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
   const boxes = async () => Promise.all((await caches.keys()).filter((k) => k.startsWith('tlpl-')).map(async (k) => ({ k, box: await caches.open(k) })));
   const current = async () => { let best = null; for (const { box } of await boxes()) { const r = await box.match(DONE); if (r) { const x = await r.json(); if (!best || x.luc > best.luc) best = x; } } return best; };
@@ -137,19 +151,7 @@ if (window.visualViewport && /iPhone|iPad|Macintosh/.test(navigator.userAgent) &
     x.querySelector('button').onclick = () => { x.remove(); go(); };
     root.append(x);
   });
-  // iPhone giữ dữ liệu của biểu tượng trên màn hình chính tách riêng với Safari, nên thêm biểu tượng trước rồi mới tải
-  const iphone = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  // Zalo, Facebook mở trang trong cửa sổ riêng: không thêm được biểu tượng và hay bị máy ngắt bộ nhớ
-  const inApp = iphone && !/Safari\//.test(navigator.userAgent);
-  if (iphone && !navigator.standalone) await new Promise((go) => {
-    const x = document.createElement('div');
-    x.className = 'cai';
-    x.innerHTML = inApp ? '<img src="/icons/192.png" alt="" width="96" height="96"><h1>Hãy mở bằng Safari</h1><p>Trang đang mở bên trong một ứng dụng khác, như Zalo hoặc Facebook. Ở đây không cài được lên màn hình chính.</p><ol><li>Bấm nút ba chấm ở góc trên, chọn “Mở bằng Safari” hoặc “Mở bằng trình duyệt”.</li><li>Nếu không thấy, mở Safari và gõ địa chỉ <b></b></li></ol><button>Vẫn dùng tạm ở đây</button>'
-      : '<img src="/icons/192.png" alt="" width="96" height="96"><h1>Cài Trợ lý pháp luật</h1><ol><li>Bấm nút ba chấm ở góc dưới, chọn “Chia sẻ”. Máy đời cũ có sẵn nút Chia sẻ hình vuông và mũi tên lên.</li><li>Kéo xuống, chọn “Thêm vào Màn hình chính”, rồi bấm “Thêm”.</li><li>Mở ứng dụng bằng biểu tượng mới khi đang có Wi-Fi, chờ chép xong một lần.</li></ol><p>Sau đó ứng dụng chạy không cần mạng.</p><button>Dùng ngay trong Safari</button>';
-    if (inApp) x.querySelector('b').textContent = location.host;
-    x.querySelector('button').onclick = () => { x.remove(); go(); };
-    root.append(x);
-  });
+  await guide();
   await copying(async (say) => {
     await fetchAll(say);
     if (navigator.storage && navigator.storage.persist) await navigator.storage.persist().catch(() => {});
