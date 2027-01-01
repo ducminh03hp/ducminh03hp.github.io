@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Trợ lý pháp luật Y tế – Giáo dục",
+  "short_name": "Trợ lý luật",
+  "description": "Hỏi bằng tiếng Việt, nhận điều khoản nguyên văn và tình trạng hiệu lực.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0B4F9E",
+  "icons": [
+    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

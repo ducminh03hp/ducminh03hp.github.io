@@ -1,0 +1,12 @@
+AI có sẵn của ứng dụng gồm:
+
+1. mo-hinh.onnx, tu-vung.json: mô hình chọn điều khoản, dựa trên syntriq/lupe-multilingual-reranker-small
+   (https://huggingface.co/syntriq/lupe-multilingual-reranker-small), giấy phép Apache License 2.0.
+   Đã thay đổi so với bản gốc: huấn luyện thêm bằng câu hỏi pháp luật tiếng Việt về Y tế, Giáo dục; bỏ các mảnh chữ không dùng
+   trong tiếng Việt (còn 33.827 trong 256.000); nén trọng số xuống 8 bit, một phần 16 bit.
+   Dữ liệu huấn luyện: câu hỏi tự soạn; bộ Zalo Legal do GreenNode công bố (giấy phép MIT,
+   https://huggingface.co/datasets/GreenNode/zalo-ai-legal-text-retrieval-vn); điểm chấm mẫu của AITeamVN/Vietnamese_Reranker
+   (Apache License 2.0, https://huggingface.co/AITeamVN/Vietnamese_Reranker).
+2. ort.wasm.min.js, ort-wasm-simd-threaded.*: ONNX Runtime Web (https://github.com/microsoft/onnxruntime), giấy phép MIT.
+
+Toàn văn Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
