@@ -93,7 +93,7 @@
   function setup(base) {
     const ort = root.ort;
     ort.env.wasm.wasmPaths = base;
-    ort.env.wasm.numThreads = root.crossOriginIsolated ? Math.min(4, Math.max(1, (root.navigator.hardwareConcurrency || 2) >> 1)) : 1;
+    ort.env.wasm.numThreads = root.crossOriginIsolated && !root.motLuong ? Math.min(4, Math.max(1, (root.navigator.hardwareConcurrency || 2) >> 1)) : 1;
     return ort;
   }
   let ready = null;
@@ -133,6 +133,7 @@
     return m.texts.map((t) => tok.pair(q, tok.encode(t)));
   }
 
+  /** onStep nhận cả điểm vừa chấm, để nơi gọi giữ lại phần đã xong nếu máy dừng giữa chừng. */
   async function score(base, question, texts, onLoad, onStep) {
     const { tok, session } = await load(base, onLoad);
     const q = tok.encode(question), out = [];
@@ -140,7 +141,7 @@
       const ids = tok.pair(q, tok.encode(t));
       const r = await session.run({ input_ids: tensor(BigInt64Array.from(ids, BigInt)), attention_mask: tensor(new BigInt64Array(ids.length).fill(1n)) });
       out.push(Math.round(r.logits.data[0] * 1000) / 1000);
-      onStep((i + 1) / texts.length);
+      onStep((i + 1) / texts.length, out[i]);
     }
     return out;
   }
@@ -148,11 +149,12 @@
   /** Nhận {id, base, embed: [câu]} thì trả vector các câu. Nhận {id, base, question, texts}; trả {id, loading}, {id, done} rồi {id, scores} hoặc {id, error}. Không có texts là chỉ tải sẵn. */
   async function handle(m, send) {
     try {
+      if (m.motLuong) root.motLuong = true;
       const onLoad = (p) => send({ id: m.id, loading: p });
       if (m.tachChu) { send({ id: m.id, tim: !!m.embed, ids: await ids(m) }); return; }
       if (m.embed) { send({ id: m.id, scores: await embed(m.base, m.embed, (p) => send({ id: m.id, done: p })) }); return; }
       if (!m.texts) { await load(m.base, onLoad); send({ id: m.id, scores: [] }); return; }
-      send({ id: m.id, scores: await score(m.base, m.question, m.texts, onLoad, (p) => send({ id: m.id, done: p })) });
+      send({ id: m.id, scores: await score(m.base, m.question, m.texts, onLoad, (p, s) => send({ id: m.id, done: p, diem: s })) });
     } catch (e) { send({ id: m.id, error: String((e && e.message) || e) }); }
   }
   root.aiCoSan = { handle, tokenizer, unigram };
