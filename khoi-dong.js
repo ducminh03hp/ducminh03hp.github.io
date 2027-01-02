@@ -59,7 +59,7 @@ if (window.visualViewport && /iPhone|iPad|Macintosh/.test(navigator.userAgent) &
     const ask = (job, say) => (wait[job] && wait[job].p) || (() => { const w = { say: say || (() => {}) }; w.p = new Promise((ok, no) => { w.ok = ok; w.no = no; }); wait[job] = w; UngDung.capNhat(job); return w.p; })();
     const ban = JSON.parse(UngDung.ban());
     if (ban.thieu) { (await copying((say) => ask('tai', say))).remove(); UngDung.capNhat('dung'); return; }
-    if (ban.trang) window.CapNhat = { ban, trang: ban.trang, kiem: () => ask('kiem'), tai: (say) => ask('tai', say), dung: () => UngDung.capNhat('dung'), goi: () => UngDung.capNhat('goi') };
+    if (ban.trang) window.CapNhat = { ban, trang: ban.trang, cua_hang: !!ban.cua_hang, kiem: () => ask('kiem'), tai: (say) => ask('tai', say), dung: () => UngDung.capNhat('dung'), goi: () => UngDung.capNhat('goi') };
     addEventListener('ung-dung-mo', () => UngDung.capNhat('tot'), { once: true });
     return start();
   }
