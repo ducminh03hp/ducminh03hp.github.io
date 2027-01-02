@@ -26,7 +26,7 @@ if (window.visualViewport && /iPhone|iPad|Macintosh/.test(navigator.userAgent) &
   if (!modern) {
     const p = document.createElement('p');
     p.className = 'cai';
-    p.textContent = window.UngDung ? 'Cần cập nhật “Android System WebView” và “Google Chrome” trong CH Play rồi mở lại ứng dụng.' : 'Cần iOS 16.4 trở lên. Hãy vào Cài đặt, Cài đặt chung, Cập nhật phần mềm. Trang phải mở bằng địa chỉ https.';
+    p.textContent = window.UngDung && /Android/.test(navigator.userAgent) ? 'Cần cập nhật “Android System WebView” và “Google Chrome” trong CH Play rồi mở lại ứng dụng.' : 'Cần iOS 16.4 trở lên. Hãy vào Cài đặt, Cài đặt chung, Cập nhật phần mềm. Trang phải mở bằng địa chỉ https.';
     document.getElementById('root').append(p);
     return;
   }
@@ -52,7 +52,7 @@ if (window.visualViewport && /iPhone|iPad|Macintosh/.test(navigator.userAgent) &
     });
   }
 
-  // ---------- Android: lớp ứng dụng tải, kiểm tra chữ ký và giữ tệp ----------
+  // ---------- Bản cài dạng ứng dụng (Android, iPhone): lớp ứng dụng tải, kiểm tra chữ ký và giữ tệp ----------
   if (window.UngDung) {
     const wait = {};
     window.traCapNhat = (job, x) => { const w = wait[job]; if (!w) return; if (x.tien !== undefined) return w.say(x.tien); delete wait[job]; if (x.loi) w.no(new Error(x.loi)); else w.ok(x); };
